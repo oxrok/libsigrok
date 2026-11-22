@@ -265,6 +265,22 @@ static struct sr_key_info sr_key_info_config[] = {
 
 	{SR_CONF_GATE_TIME, SR_T_RATIONAL_PERIOD, "gate_time",
 		"Gate time", NULL},
+	{SR_CONF_ADC_PRECISION, SR_T_UINT64, "adc_precision",
+		"adc precision", NULL},
+	{SR_CONF_ADC_CHANNEL, SR_T_UINT64, "adc_channel",
+		"adc channel", NULL},
+	{SR_CONF_HARDWARE_VERSION, SR_T_UINT64, "hardware_version",
+		"hardware version", NULL},
+	{SR_CONF_USB_VERSION, SR_T_UINT64, "usb_version",
+		"usb version", NULL},
+	{SR_CONF_LINK_STOP_REASON, SR_T_UINT64, "link_stop_reason",
+		"link stop reason", NULL},
+	{SR_CONF_KEY_START_STOP, SR_T_BOOL, "key_start_stop",
+		"key start stop", NULL},
+	{SR_CONF_KEY_PRESSED, SR_T_BOOL, "key_pressed",
+		"key pressed", NULL},
+	{SR_CONF_LED_BRIGHTNESS, SR_T_UINT64, "led_brightness",
+		"LED brightness", NULL},
 	ALL_ZERO
 };
 

@@ -1267,6 +1267,40 @@ enum sr_configkey {
 	 */
 	SR_CONF_GATE_TIME,
 
+	/*
+	 * Keys of the WeAct Studio CH32H417 logic analyzer driver
+	 * (wch-ch32h417-libusb). The vendor tree puts the two ADC keys in
+	 * the middle of this enum, which renumbers the keys behind them;
+	 * here all eight are appended, so no existing key changes value.
+	 */
+
+	/** ADC precision (8-bit or 10-bit). */
+	SR_CONF_ADC_PRECISION,
+
+	/** ADC channel selection. */
+	SR_CONF_ADC_CHANNEL,
+
+	SR_CONF_HARDWARE_VERSION,
+	SR_CONF_USB_VERSION,
+	/* Why the driver stopped the last acquisition on its own:
+	 * 0 = normal, 1 = the device stopped sending data early. That is how
+	 * a link that cannot carry the configured sample rate shows up here:
+	 * the device gives up uploading before the host could tell anything
+	 * from byte counts. Read after a capture to explain the stop; a host
+	 * that is merely too slow to consume the data stays at 0. */
+	SR_CONF_LINK_STOP_REASON,
+	/* Whether the key on the board starts and stops captures. Set it to
+	 * turn the key into a physical Start/Stop button; the device is told
+	 * with every start whether a press may end the capture it is running. */
+	SR_CONF_KEY_START_STOP,
+	/* Read-only: has the key been pressed since this was last asked?
+	 * Polling this is the only way to learn about a press while no capture
+	 * is running - the device cannot tell the host on its own, and a press
+	 * is over long before the next poll. Reading it clears the answer. */
+	SR_CONF_KEY_PRESSED,
+	/** Indicator brightness, percent of full scale (0-100). */
+	SR_CONF_LED_BRIGHTNESS,
+
 	/* Update sr_key_info_config[] (hwdriver.c) upon changes! */
 };
 

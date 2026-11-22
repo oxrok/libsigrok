@@ -35,3 +35,4 @@ driver can be compared with the C driver it was ported from.
 | `testo`: `sdi->driver` set in scan | oxrok | reachability fix |
 | `mastech-ms6514`: scan asks for one frame | oxrok | reachability fix |
 | `teleinfo`: scan buffer of two packets | oxrok | reachability fix |
+| `wch-ch32h417-libusb` (WeAct Studio Logic Analyzer V2) | WeActStudio.U3LogicAnalyzer | driver |
