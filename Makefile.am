@@ -550,6 +550,12 @@ src_libdrivers_la_SOURCES += \
 	src/hardware/link-mso19/protocol.c \
 	src/hardware/link-mso19/api.c
 endif
+if HW_LOGIC_BOOLE_16
+src_libdrivers_la_SOURCES += \
+	src/hardware/logic-boole-16/protocol.h \
+	src/hardware/logic-boole-16/protocol.c \
+	src/hardware/logic-boole-16/api.c
+endif
 if HW_MANSON_HCS_3XXX
 src_libdrivers_la_SOURCES += \
 	src/hardware/manson-hcs-3xxx/protocol.h \
