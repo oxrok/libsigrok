@@ -38,3 +38,4 @@ driver can be compared with the C driver it was ported from.
 | `wch-ch32h417-libusb` (WeAct Studio Logic Analyzer V2) | WeActStudio.U3LogicAnalyzer | driver |
 | `sipeed-slogic-analyzer` (Sipeed SLogic8 U2, SLogic16 U3, SLogic32 U3), and `std_i32_idx()` | sigrok pull request 275 | driver |
 | `px-logic` (PX Logic 32, 16 Pro, 16 Plus, 16 Base) | sigrok pull request 284 | driver |
+| `logic-boole-16` (Near Field Supply Logic Boole 16) | mgwalkerjr95/libsigrok, by the board's maker | driver |
