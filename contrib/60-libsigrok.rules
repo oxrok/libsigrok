@@ -279,6 +279,11 @@ ATTRS{idVendor}=="8102", ATTRS{idProduct}=="8102", ENV{ID_SIGROK}="1"
 # MCU123 Saleae Logic clone (clone of the Saleae Logic)
 ATTRS{idVendor}=="0925", ATTRS{idProduct}=="3881", ENV{ID_SIGROK}="1"
 
+# Near Field Supply Logic Boole 16
+# 04b4:00f3 is the boot loader in its FX3's ROM, 04b4:00f1 its firmware.
+ATTRS{idVendor}=="04b4", ATTRS{idProduct}=="00f3", ENV{ID_SIGROK}="1"
+ATTRS{idVendor}=="04b4", ATTRS{idProduct}=="00f1", ENV{ID_SIGROK}="1"
+
 # Saleae Logic16
 ATTRS{idVendor}=="21a9", ATTRS{idProduct}=="1001", ENV{ID_SIGROK}="1"
 
