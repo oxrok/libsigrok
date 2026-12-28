@@ -234,6 +234,7 @@ static GSList *scan(struct sr_dev_driver *di, GSList *options)
 	gint64 uploaded;
 	gpointer where;
 	unsigned int i, loading;
+	ssize_t ret;
 
 	drvc = di->context;
 
@@ -254,7 +255,14 @@ static GSList *scan(struct sr_dev_driver *di, GSList *options)
 	seen = NULL;
 	loading = 0;
 	uploaded = 0;
-	libusb_get_device_list(drvc->sr_ctx->libusb_ctx, &devlist);
+	ret = libusb_get_device_list(drvc->sr_ctx->libusb_ctx, &devlist);
+	if (ret < 0) {
+		sr_err("The devices on USB could not be listed: %s.",
+			libusb_error_name(ret));
+		g_slist_free_full(conn_devices,
+			(GDestroyNotify)sr_usb_dev_inst_free);
+		return NULL;
+	}
 	for (i = 0; devlist[i]; i++) {
 		if (conn) {
 			for (l = conn_devices; l; l = l->next) {
@@ -302,7 +310,12 @@ static GSList *scan(struct sr_dev_driver *di, GSList *options)
 		g_usleep(LB16_RENUM_GONE_MS * 1000);
 	while (loading && g_get_monotonic_time() - uploaded
 			< LB16_RENUM_WAIT_MS * 1000) {
-		libusb_get_device_list(drvc->sr_ctx->libusb_ctx, &devlist);
+		if (libusb_get_device_list(drvc->sr_ctx->libusb_ctx,
+				&devlist) < 0) {
+			/* The next round tries again. */
+			g_usleep(100 * 1000);
+			continue;
+		}
 		for (i = 0; devlist[i] && loading; i++) {
 			libusb_get_device_descriptor(devlist[i], &des);
 			if (!is_device(&des, LB16_VID, LB16_PID))

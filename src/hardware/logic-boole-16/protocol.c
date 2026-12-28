@@ -174,8 +174,11 @@ static int walk_image(libusb_device_handle *hdl, const uint8_t *img,
 		if (count > (size - pos) / 4)
 			goto truncated;
 		length = (size_t)count * 4;
-		in_ram = address >= 0x40003000 && address + length <= 0x40080000;
-		in_tcm = address >= 0x100 && address + length <= 0x4000;
+		/* (so written that no sum can wrap around in 32 bits) */
+		in_ram = address >= 0x40003000 && address < 0x40080000
+			&& length <= 0x40080000 - address;
+		in_tcm = address >= 0x100 && address < 0x4000
+			&& length <= 0x4000 - address;
 		if (!in_ram && !in_tcm) {
 			sr_err("The firmware file has a section outside the "
 				"FX3's memory, at %08x.", address);
@@ -755,6 +758,12 @@ static void LIBUSB_CALL receive_transfer(struct libusb_transfer *transfer)
 	int n;
 
 	sdi = transfer->user_data;
+	if (!sdi) {
+		/* Given up by a capture that is over: see abandon_transfers(). */
+		g_free(transfer->buffer);
+		libusb_free_transfer(transfer);
+		return;
+	}
 	devc = sdi->priv;
 
 	switch (transfer->status) {
@@ -798,6 +807,24 @@ static void cancel_transfers(struct dev_context *devc)
 	for (i = 0; i < devc->num_transfers; i++) {
 		if (devc->transfers[i])
 			libusb_cancel_transfer(devc->transfers[i]);
+	}
+}
+
+/*
+ * Reads that were called off and have not come back belong to libusb, and
+ * cannot be freed yet. They are parted from the device here: whenever one
+ * does come back, it frees itself and touches nothing else.
+ */
+static void abandon_transfers(struct dev_context *devc)
+{
+	unsigned int i;
+
+	for (i = 0; i < devc->num_transfers; i++) {
+		if (!devc->transfers[i])
+			continue;
+		devc->transfers[i]->user_data = NULL;
+		devc->transfers[i] = NULL;
+		devc->pending--;
 	}
 }
 
@@ -1002,7 +1029,12 @@ SR_PRIV int lb16_acquisition_start(const struct sr_dev_inst *sdi)
 	return SR_OK;
 
 fail:
-	/* The reads that were queued are called off before they are freed. */
+	/*
+	 * The reads that were queued are called off before they are freed.
+	 * One that still brings data must not pass it on: the capture failed,
+	 * and the session may not even have had its header.
+	 */
+	devc->failed = TRUE;
 	devc->state = LB16_STOPPING;
 	cancel_transfers(devc);
 	for (i = 0; devc->pending && i < 100; i++) {
@@ -1010,6 +1042,11 @@ fail:
 		tv.tv_usec = 10 * 1000;
 		libusb_handle_events_timeout_completed(drvc->sr_ctx->libusb_ctx,
 			&tv, NULL);
+	}
+	if (devc->pending) {
+		sr_warn("%u reads did not come back after they were called "
+			"off.", devc->pending);
+		abandon_transfers(devc);
 	}
 	stop_stream(usb->devhdl);
 	if (header_sent) {
